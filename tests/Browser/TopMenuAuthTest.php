@@ -121,7 +121,7 @@ test('an admin has the dashboard as the first option of the admin submenu', func
 
     $options = $page->script("[...document.querySelectorAll('.p-menu [role=\"menuitem\"]')].map(option => option.getAttribute('aria-label')).join(',')");
 
-    expect($options)->toBe('Dashboard,Users,Profile,Logout');
+    expect($options)->toBe('Dashboard,Server,Users,Profile,Logout');
 });
 
 test('an admin can navigate to the dashboard from the admin submenu', function () {

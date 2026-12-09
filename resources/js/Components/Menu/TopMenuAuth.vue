@@ -29,6 +29,11 @@ const adminItems = computed<MenuItem[]>(() => [
     command: () => router.visit(route('dashboard.show')),
   },
   {
+    label: Translator.tl('server'),
+    icon: 'dns',
+    command: () => router.visit(route('server.show')),
+  },
+  {
     label: Translator.modelTitle('user', true),
     icon: 'group',
     command: () => router.visit(route('users.index')),
