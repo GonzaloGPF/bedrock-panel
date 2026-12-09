@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RootController;
+use App\Http\Controllers\ServerBackupController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\ServerMessageController;
 use App\Http\Controllers\SitemapController;
@@ -31,6 +32,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:admin')
         ->group(function () {
             Route::get('server', [ServerController::class, 'show'])->name('server.show');
+            Route::post('server/backups', [ServerBackupController::class, 'store'])->name('server-backups.store');
             Route::post('server/messages', [ServerMessageController::class, 'store'])->name('server-messages.store');
             Route::resource('users', UserController::class);
             Route::put('users/{user}/restore', [UserTrashController::class, 'update'])->withTrashed()->name('users.restore');

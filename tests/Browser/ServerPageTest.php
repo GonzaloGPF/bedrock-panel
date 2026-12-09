@@ -20,3 +20,18 @@ test('an admin sees the status of the fake server and writes to the players', fu
         ->assertValue('input[name="message"]', '')
         ->assertNoJavaScriptErrors();
 });
+
+test('an admin backs up the world, and follows the operation in its log', function () {
+    // The queue runs it right away in the tests, and the fake server has no world: it fails, and says why
+    config(['minecraft.server_path' => storage_path('framework/testing/no-server')]);
+
+    $page = visit(route('server.show', absolute: false));
+
+    $page->assertSee('No backups yet')
+        ->click('[data-back-up] button')
+        ->assertSee('The backup has started')
+        ->assertSeeIn('[data-server-operation]', 'Backup')
+        ->assertSeeIn('[data-operation-status]', 'Failed')
+        ->assertSeeIn('[data-operation-log]', 'Error: There is no world to back up')
+        ->assertNoJavaScriptErrors();
+});

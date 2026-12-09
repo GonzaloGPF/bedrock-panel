@@ -7,3 +7,22 @@ export type ServerStatus = {
   players: string[]
   startedAt: string | null
 }
+
+/** A backup of the world, a .tar.gz */
+export type Backup = {
+  name: string
+  /** In bytes */
+  size: number
+  createdAt: string
+}
+
+export type OperationStatus = 'pending' | 'running' | 'succeeded' | 'failed'
+
+/** The last operation of the server, with each of its steps */
+export type ServerOperation = {
+  type: string
+  status: OperationStatus
+  startedAt: string | null
+  finishedAt: string | null
+  log: { at: string; message: string }[]
+}

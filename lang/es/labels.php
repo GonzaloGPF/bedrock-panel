@@ -62,4 +62,9 @@ return [
     'write_to_players' => 'Escribir a los jugadores',
     'message_sent' => 'Los jugadores han recibido el mensaje',
     'server_without_console' => 'El servidor no tiene consola: no se ha podido enviar el mensaje',
+    'backups' => 'Copias de seguridad',
+    'back_up_now' => 'Hacer una copia ahora',
+    'no_backups' => 'Todavía no hay copias',
+    'backup_started' => 'La copia de seguridad ha empezado',
+    'operation_in_progress' => 'Hay otra operación en marcha: espera a que termine',
 ];

@@ -62,4 +62,9 @@ return [
     'write_to_players' => 'Write to the players',
     'message_sent' => 'The players have got the message',
     'server_without_console' => 'The server has no console: the message could not be sent',
+    'backups' => 'Backups',
+    'back_up_now' => 'Back up now',
+    'no_backups' => 'No backups yet',
+    'backup_started' => 'The backup has started',
+    'operation_in_progress' => 'Another operation is on the way: wait for it to finish',
 ];

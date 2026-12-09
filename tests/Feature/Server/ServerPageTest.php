@@ -2,8 +2,11 @@
 
 use App\Enums\Roles;
 use App\Interfaces\MinecraftServerInterface;
+use App\Jobs\RunServerOperation;
+use App\Models\ServerOperation;
 use App\Models\User;
 use App\Services\Minecraft\FakeServerService;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -60,4 +63,30 @@ it('does not let anybody else see the server nor write to the players', function
 
     $this->get(route('server.show'))->assertForbidden();
     $this->post(route('server-messages.store'), ['message' => 'Hello'])->assertForbidden();
+    $this->post(route('server-backups.store'))->assertForbidden();
+});
+
+it('gives the admins the backups and the last operation, with its log', function () {
+    $this->signIn();
+    config(['minecraft.backups_path' => storage_path('framework/testing/no-backups')]);
+    ServerOperation::factory()->succeeded()->create(['log' => [['at' => now()->toIso8601String(), 'message' => 'Compressing']]]);
+
+    $this->get(route('server.show'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('backups', [])
+                ->where('operation.status', 'succeeded')
+                ->where('operation.log.0.message', 'Compressing')));
+});
+
+it('lets the admins back up the world now, in the queue, unless another operation is on the way', function () {
+    Queue::fake();
+    $this->signIn();
+
+    $this->post(route('server-backups.store'))
+        ->assertSessionHas('flash_message_data', ['message' => tl('backup_started'), 'type' => 'success']);
+    $this->post(route('server-backups.store'))
+        ->assertSessionHas('flash_message_data', ['message' => tl('operation_in_progress'), 'type' => 'warning']);
+
+    Queue::assertPushed(RunServerOperation::class, 1);
 });

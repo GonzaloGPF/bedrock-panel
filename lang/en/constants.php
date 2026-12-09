@@ -21,4 +21,13 @@ return [
         'es' => 'Spanish',
         'en' => 'English',
     ],
+    'server_operation_types' => [
+        'backup' => 'Backup',
+    ],
+    'operation_statuses' => [
+        'pending' => 'Pending',
+        'running' => 'Running',
+        'succeeded' => 'Succeeded',
+        'failed' => 'Failed',
+    ],
 ];

@@ -21,4 +21,13 @@ return [
         'es' => 'Español',
         'en' => 'Inglés',
     ],
+    'server_operation_types' => [
+        'backup' => 'Copia de seguridad',
+    ],
+    'operation_statuses' => [
+        'pending' => 'Pendiente',
+        'running' => 'En marcha',
+        'succeeded' => 'Terminada',
+        'failed' => 'Fallida',
+    ],
 ];

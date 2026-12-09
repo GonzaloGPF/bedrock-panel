@@ -170,6 +170,20 @@ export const Formatter = {
   },
 
   /** A number as the language of the user writes it: 1,234.5 or 1234,5 */
+  /** A size in bytes, in the unit that suits it: 48.2 MB */
+  bytes: (value?: number): string => {
+    const units = ['B', 'KB', 'MB', 'GB', 'TB']
+    let size = value ?? 0
+    let unit = 0
+
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024
+      unit++
+    }
+
+    return `${unit ? size.toFixed(1) : size} ${units[unit]}`
+  },
+
   number: (value?: InputValue): string =>
     new Intl.NumberFormat(Translator.getLocale()).format(toNumber(value)),
 

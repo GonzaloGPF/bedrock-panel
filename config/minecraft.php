@@ -37,4 +37,20 @@ return [
 
     'console_path' => env('MINECRAFT_CONSOLE_PATH', '/run/bedrock.stdin'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Backups
+    |--------------------------------------------------------------------------
+    |
+    | The world the server plays is copied every day at backup_time (the time of the panel) to backups_path, as a
+    | .tar.gz. The last backups_kept backups are kept.
+    |
+    */
+
+    'backups_path' => env('MINECRAFT_BACKUPS_PATH', '/home/minecraft/backups'),
+
+    'backups_kept' => (int) env('MINECRAFT_BACKUPS_KEPT', 7),
+
+    'backup_time' => env('MINECRAFT_BACKUP_TIME', '04:00'),
+
 ];
