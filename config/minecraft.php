@@ -53,4 +53,22 @@ return [
 
     'backup_time' => env('MINECRAFT_BACKUP_TIME', '04:00'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Upgrades
+    |--------------------------------------------------------------------------
+    |
+    | The latest release comes from the endpoint the download page of minecraft.net uses, kept for release_ttl
+    | seconds. An upgrade waits start_wait seconds for the new version to start.
+    |
+    */
+
+    'releases_url' => env('MINECRAFT_RELEASES_URL', 'https://net-secondary.web.minecraft-services.net/api/v1.0/download/links'),
+
+    'release_type' => 'serverBedrockLinux',
+
+    'release_ttl' => 3600,
+
+    'start_wait' => (int) env('MINECRAFT_START_WAIT', 120),
+
 ];

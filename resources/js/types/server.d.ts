@@ -26,3 +26,9 @@ export type ServerOperation = {
   finishedAt: string | null
   log: { at: string; message: string }[]
 }
+
+/** The latest release of the server, and whether it is newer than the installed one */
+export type ServerUpgrade = {
+  latest: string | null
+  available: boolean
+}

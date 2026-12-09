@@ -22,6 +22,7 @@ return [
         'en' => 'English',
     ],
     'server_operation_types' => [
+        'upgrade' => 'Upgrade',
         'backup' => 'Backup',
     ],
     'operation_statuses' => [

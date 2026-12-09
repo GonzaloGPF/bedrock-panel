@@ -6,6 +6,7 @@ use App\Jobs\RunServerOperation;
 use App\Models\ServerOperation;
 use App\Services\Minecraft\BackupService;
 use App\Services\Minecraft\FakeServerService;
+use App\Services\Minecraft\UpgradeService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\File;
@@ -59,7 +60,7 @@ afterEach(function () {
 function runBackup(): ServerOperation
 {
     $operation = ServerOperation::factory()->create();
-    (new RunServerOperation($operation))->handle(app(BackupService::class));
+    (new RunServerOperation($operation))->handle(app(BackupService::class), app(UpgradeService::class));
 
     return $operation->fresh();
 }

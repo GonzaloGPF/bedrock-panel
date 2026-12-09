@@ -6,6 +6,7 @@ use App\Jobs\RunServerOperation;
 use App\Models\ServerOperation;
 use App\Models\User;
 use App\Services\Minecraft\FakeServerService;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -64,6 +65,7 @@ it('does not let anybody else see the server nor write to the players', function
     $this->get(route('server.show'))->assertForbidden();
     $this->post(route('server-messages.store'), ['message' => 'Hello'])->assertForbidden();
     $this->post(route('server-backups.store'))->assertForbidden();
+    $this->post(route('server-upgrades.store'))->assertForbidden();
 });
 
 it('gives the admins the backups and the last operation, with its log', function () {
@@ -90,3 +92,23 @@ it('lets the admins back up the world now, in the queue, unless another operatio
 
     Queue::assertPushed(RunServerOperation::class, 1);
 });
+
+it('gives the admins the latest release, and lets them upgrade to it when it is newer', function (string $latest, bool $available, string $flash) {
+    Queue::fake();
+    $this->signIn();
+    Http::fake(['*' => Http::response(['result' => ['links' => [
+        ['downloadType' => 'serverBedrockLinux', 'downloadUrl' => "https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-$latest.zip"],
+    ]]])]);
+
+    $this->get(route('server.show'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('upgrade', ['latest' => $latest, 'available' => $available])));
+
+    $this->post(route('server-upgrades.store'))->assertSessionHas('flash_message_data.message', trans("labels.$flash", ['version' => $latest]));
+
+    expect(ServerOperation::query()->where('type', 'upgrade')->count())->toBe($available ? 1 : 0);
+})->with([
+    'newer' => ['1.26.66.1', true, 'upgrade_started'],
+    'the same' => ['1.26.52.3', false, 'no_upgrade'],
+]);

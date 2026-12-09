@@ -22,6 +22,7 @@ return [
         'en' => 'Inglés',
     ],
     'server_operation_types' => [
+        'upgrade' => 'Actualización',
         'backup' => 'Copia de seguridad',
     ],
     'operation_statuses' => [

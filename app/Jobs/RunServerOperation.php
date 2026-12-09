@@ -6,6 +6,7 @@ use App\Enums\OperationStatuses;
 use App\Enums\ServerOperationTypes;
 use App\Models\ServerOperation;
 use App\Services\Minecraft\BackupService;
+use App\Services\Minecraft\UpgradeService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -24,7 +25,7 @@ class RunServerOperation implements ShouldQueue
 
     public function __construct(public ServerOperation $operation) {}
 
-    public function handle(BackupService $backups): void
+    public function handle(BackupService $backups, UpgradeService $upgrades): void
     {
         $operation = $this->operation;
         $operation->update(['status' => OperationStatuses::RUNNING, 'started_at' => now()]);
@@ -32,6 +33,7 @@ class RunServerOperation implements ShouldQueue
         try {
             match ($operation->type) {
                 ServerOperationTypes::BACKUP => $backups->run($operation),
+                ServerOperationTypes::UPGRADE => $upgrades->run($operation),
             };
 
             $operation->update(['status' => OperationStatuses::SUCCEEDED, 'finished_at' => now()]);

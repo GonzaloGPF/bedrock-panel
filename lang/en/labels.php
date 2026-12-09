@@ -67,4 +67,13 @@ return [
     'no_backups' => 'No backups yet',
     'backup_started' => 'The backup has started',
     'operation_in_progress' => 'Another operation is on the way: wait for it to finish',
+    'upgrades' => 'Upgrades',
+    'installed_version' => 'Installed version',
+    'latest_version' => 'Latest version',
+    'upgrade' => 'Upgrade',
+    'upgrade_to' => 'Upgrade to :version',
+    'up_to_date' => 'The server is up to date',
+    'upgrade_confirm' => 'The server stops while it is upgraded to :version, and the players are disconnected. The worlds and the settings are kept, and the current installation is kept as a copy.',
+    'upgrade_started' => 'The upgrade to :version has started',
+    'no_upgrade' => 'There is no newer version to upgrade to',
 ];

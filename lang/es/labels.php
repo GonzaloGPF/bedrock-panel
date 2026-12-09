@@ -67,4 +67,13 @@ return [
     'no_backups' => 'Todavía no hay copias',
     'backup_started' => 'La copia de seguridad ha empezado',
     'operation_in_progress' => 'Hay otra operación en marcha: espera a que termine',
+    'upgrades' => 'Actualizaciones',
+    'installed_version' => 'Versión instalada',
+    'latest_version' => 'Última versión',
+    'upgrade' => 'Actualizar',
+    'upgrade_to' => 'Actualizar a :version',
+    'up_to_date' => 'El servidor está al día',
+    'upgrade_confirm' => 'El servidor se para mientras se actualiza a :version, y los jugadores se desconectan. Se conservan los mundos y los ajustes, y la instalación actual se guarda como copia.',
+    'upgrade_started' => 'La actualización a :version ha empezado',
+    'no_upgrade' => 'No hay una versión más nueva a la que actualizar',
 ];
