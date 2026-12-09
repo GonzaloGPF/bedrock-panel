@@ -1,0 +1,79 @@
+name: Build Check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: build-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-check:
+    name: Production build smoke check
+    runs-on: ubuntu-latest
+
+    env:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo, pdo_sqlite, bcmath, curl, dom, fileinfo, xml, zip, intl
+          coverage: none
+
+      - name: Install Composer dependencies (production only)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: yarn
+
+      - name: Install Node dependencies
+        run: yarn install --frozen-lockfile --ignore-scripts
+
+      - name: Build frontend assets
+        run: yarn build
+
+      - name: Cache configuration, routes and views
+        run: |
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+
+      - name: Run migrations (database connection check)
+        run: php artisan migrate --force
+
+      # A page that the SSR server cannot render is sent empty, to be rendered by the browser: it works, so nothing
+      # says it failed. Here a failure of the SSR server is an error (throw_on_error), and the pages must arrive rendered
+      # and styled, or the browser shows them unstyled until the JavaScript runs.
+      - name: Render the public pages with the SSR server
+        env:
+          SESSION_DRIVER: array
+          CACHE_STORE: array
+          INERTIA_SSR_THROW_ON_ERROR: true
+        run: |
+          php artisan config:clear
+          php artisan inertia:start-ssr &
+          php artisan serve --port=8000 &
+          sleep 5
+          for path in / /login /about /forgot-password; do
+            html="$(curl -sf "http://127.0.0.1:8000$path")"
+            grep -q 'id="app"><div' <<< "$html" || { echo "$path was not rendered by the SSR server"; exit 1; }
+            # Painted before the JavaScript runs: with the styles of PrimeVue, and the content not in an inert <template>
+            grep -q 'data-primevue-style-id="global-variables"' <<< "$html" || { echo "$path has no styles of PrimeVue"; exit 1; }
+            ! grep -q '<template><main' <<< "$html" || { echo "$path has its content in a <template>"; exit 1; }
+          done

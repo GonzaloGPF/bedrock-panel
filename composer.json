@@ -1,0 +1,99 @@
+{
+  "name": "laravel/laravel",
+  "type": "project",
+  "description": "The skeleton application for the Laravel framework.",
+  "keywords": [
+    "laravel",
+    "framework"
+  ],
+  "license": "MIT",
+  "require": {
+    "php": "^8.4",
+    "inertiajs/inertia-laravel": "^3.3.4",
+    "laravel/framework": "^13.0",
+    "laravel/sanctum": "^v4.1.1",
+    "laravel/tinker": "^3.0",
+    "tightenco/ziggy": "^v2.5.3",
+    "tucker-eric/eloquentfilter": "^3.5.2"
+  },
+  "require-dev": {
+    "barryvdh/laravel-ide-helper": "^v3.5.5",
+    "fakerphp/faker": "^1.23",
+    "larastan/larastan": "^3.14",
+    "laravel/boost": "^2.0",
+    "laravel/breeze": "^v2.3.6",
+    "laravel/pint": "^v1.22.1",
+    "laravel/sail": "^v1.43.1",
+    "mockery/mockery": "^1.6.12",
+    "nunomaduro/collision": "^8.8",
+    "pestphp/pest": "^5.0",
+    "pestphp/pest-plugin-browser": "^5.0",
+    "pestphp/pest-plugin-drift": "^5.0",
+    "pestphp/pest-plugin-laravel": "^5.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/",
+      "Database\\Factories\\": "database/factories/",
+      "Database\\Seeders\\": "database/seeders/"
+    },
+    "files": [
+      "app/Helpers/globals.php",
+      "app/Helpers/dates.php",
+      "app/Helpers/generators.php",
+      "app/Helpers/translations.php"
+    ]
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "clear": "@php artisan optimize:clear",
+    "helper": [
+      "@clear",
+      "@php artisan ide-helper:generate",
+      "@php artisan ide-helper:models -M",
+      "@php artisan ide-helper:meta"
+    ],
+    "analyse": "phpstan analyse --memory-limit=1G --no-progress",
+    "setup": [
+      "@php artisan key:generate --ansi",
+      "@php artisan storage:link --force --ansi",
+      "@php artisan migrate --seed --ansi"
+    ],
+    "post-autoload-dump": [
+      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+      "@php artisan package:discover --ansi",
+      "@php -r \"if (getenv('COMPOSER_DEV_MODE') === '1') { pcntl_exec('/bin/sh', ['-c', escapeshellarg(PHP_BINARY) . ' artisan boost:update --ansi || true']); }\""
+    ],
+    "post-update-cmd": [
+      "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+    ],
+    "post-root-package-install": [
+      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+    ],
+    "post-create-project-cmd": [
+      "@php artisan key:generate --ansi",
+      "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+      "@php artisan migrate --graceful --ansi"
+    ]
+  },
+  "extra": {
+    "laravel": {
+      "dont-discover": []
+    }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true,
+      "php-http/discovery": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
