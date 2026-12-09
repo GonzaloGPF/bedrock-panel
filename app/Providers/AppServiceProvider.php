@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Enums\Roles;
+use App\Interfaces\MinecraftServerInterface;
 use App\Models\User;
+use App\Services\Minecraft\FakeServerService;
 use App\Services\SeoService;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -19,7 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The server the panel manages: the real one, or the fake one to develop without it
+        $this->app->singleton(MinecraftServerInterface::class, fn () => new FakeServerService);
     }
 
     /**
