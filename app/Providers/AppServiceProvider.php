@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Roles;
 use App\Interfaces\MinecraftServerInterface;
 use App\Models\User;
+use App\Services\Minecraft\BedrockServerService;
 use App\Services\Minecraft\FakeServerService;
 use App\Services\SeoService;
 use Illuminate\Contracts\View\View as ViewContract;
@@ -22,7 +23,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // The server the panel manages: the real one, or the fake one to develop without it
-        $this->app->singleton(MinecraftServerInterface::class, fn () => new FakeServerService);
+        $this->app->singleton(MinecraftServerInterface::class, fn () => match (config('minecraft.driver')) {
+            'bedrock' => resolve(BedrockServerService::class),
+            default => new FakeServerService,
+        });
     }
 
     /**
