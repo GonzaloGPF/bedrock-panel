@@ -22,50 +22,14 @@ The backups and the upgrades run in the queue, one at a time, with each of their
 
 ## The server
 
-The panel runs in the same machine as the server, as its user (`minecraft` here), so it reads its files directly. The server runs as a systemd service that writes its output to a file and reads its console from a FIFO. In `/etc/systemd/system/bedrock.service`:
+The panel runs in the same Linux machine as the Bedrock server, as its user, so it reads the log, writes to the console and touches the worlds directly. The two tutorials (in Spanish) have every command and why it is there. In short, the machine needs:
 
-```ini
-[Unit]
-Description=Minecraft Bedrock server
-After=network.target
-Requires=bedrock.socket
-After=bedrock.socket
-
-[Service]
-Type=simple
-User=minecraft
-WorkingDirectory=/home/minecraft/bedrock-server
-ExecStart=/home/minecraft/bedrock-server/bedrock_server
-Environment=LD_LIBRARY_PATH=.
-Sockets=bedrock.socket
-StandardInput=socket
-StandardOutput=append:/home/minecraft/logs/bedrock.log
-StandardError=inherit
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-
-And in `/etc/systemd/system/bedrock.socket`:
-
-```ini
-[Unit]
-PartOf=bedrock.service
-
-[Socket]
-ListenFIFO=/run/bedrock.stdin
-SocketUser=minecraft
-SocketGroup=minecraft
-SocketMode=0600
-RemoveOnStop=true
-```
-
-The panel stops and starts the service for the upgrades, with `sudo` and without a password. In `/etc/sudoers.d/minecraft` (edit it with `visudo -f`):
-
-```
-minecraft ALL=(root) NOPASSWD: /usr/bin/systemctl start bedrock, /usr/bin/systemctl stop bedrock
-```
+1. A `minecraft` user with no password, and `unzip`, `curl` and `libcurl4`. [Paso 1](https://zalospace.com/tutorials/es/minecraft_panel#user)
+2. `~/bedrock-server`, `~/backups` and `~/logs/bedrock.log`, the log created beforehand so that `minecraft` owns it, and the server from [minecraft.net](https://www.minecraft.net/download/server/bedrock). [Paso 1](https://zalospace.com/tutorials/es/minecraft_panel#folders)
+3. UDP 19132 open, in `ufw` and in the firewall of the VPS provider. [Paso 1](https://zalospace.com/tutorials/es/minecraft_panel#port)
+4. A systemd service, `bedrock`, that appends its output to the log and reads its console from a FIFO (`bedrock.socket`), and a sudoers rule that only lets `minecraft` start and stop it. [Paso 2](https://zalospace.com/tutorials/es/minecraft_panel#systemd)
+5. PHP-FPM running the panel as `minecraft`. [El panel en el servidor](https://zalospace.com/tutorials/es/minecraft_panel#vps)
+6. A queue worker and the scheduler, also as `minecraft`, for the backups and the upgrades. [Parte 2](https://zalospace.com/tutorials/es/minecraft_backups#worker)
 
 Then, in the `.env` of the panel:
 
@@ -76,7 +40,7 @@ MINECRAFT_LOG_PATH=/home/minecraft/logs/bedrock.log
 MINECRAFT_BACKUPS_PATH=/home/minecraft/backups
 ```
 
-The rest of the settings, with their defaults, are in `config/minecraft.php`. The backups and the upgrades need a queue worker (`php artisan queue:work`) and the scheduler (`php artisan schedule:run`, every minute).
+The rest of the settings, with their defaults, are in `config/minecraft.php`.
 
 ## Getting started
 
